@@ -40,18 +40,18 @@ input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;
 <body><main>
 <header><h1>ASCENSION</h1><small>THEYFWNATE / ARTIST TRACKER</small></header>
 <nav aria-label="Data source">
-  <button type="button" id="live-mode" aria-pressed="true">Live catalog</button>
-  <button type="button" id="manual-mode" aria-pressed="false">Manual Insights</button>
+  <button type="button" id="live-mode" aria-pressed="false">Live catalog</button>
+  <button type="button" id="manual-mode" aria-pressed="true">Manual Insights</button>
 </nav>
 <section aria-labelledby="source-heading">
-  <div class="banner"><h2 id="source-heading">Public catalog plays</h2><button id="refresh" type="button">Refresh</button></div>
+  <div class="banner"><h2 id="source-heading">Manually logged Insights plays</h2><button id="refresh" type="button" hidden>Refresh</button></div>
   <strong id="plays">—</strong>
-  <p id="status" aria-live="polite">Loading the latest SoundCloud snapshot…</p>
+  <p id="status" aria-live="polite">No manual totals recorded yet.</p>
   <p id="manual-tip" hidden>Use <button id="use-manual" type="button">Manual Insights</button> to record your play count without API keys.</p>
 </section>
-<section id="manual-entry" aria-labelledby="manual-heading" hidden>
+<section id="manual-entry" aria-labelledby="manual-heading">
   <h2 id="manual-heading">Log your play total</h2>
-  <p>Copy the total from <a href="https://soundcloud.com/you/insights">SoundCloud Insights</a>. Use the same date range each time so growth is comparable.</p>
+  <p>Open <a href="https://soundcloud.com/you/insights/overview">SoundCloud Insights</a>, then enter the play total you see there. Keep the same date range each time so the numbers are comparable. Manual mode does not pull the number automatically.</p>
   <form id="log-total">
     <label for="play-total">Total plays</label>
     <div class="input-row"><input id="play-total" name="plays" inputmode="numeric" type="text" maxlength="24" required autocomplete="off" placeholder="e.g. 100,100" aria-describedby="privacy"><button type="submit">Save</button></div>
@@ -59,10 +59,10 @@ input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;
   <p class="status" id="save-status" role="status"></p>
   <small id="privacy">Manual totals stay in this browser. They aren’t sent to GitHub or SoundCloud, and clearing site data removes them.</small>
 </section>
-<div class="grid" id="metrics" aria-label="Public catalog metrics"></div>
-<section><h2>Growth</h2><div id="growth">Awaiting history</div></section>
+<div class="grid" id="metrics" aria-label="Public catalog metrics" hidden></div>
+<section><h2>Growth</h2><div id="growth">Save a play total to start your history.</div></section>
 <section><h2>Milestones</h2><div id="goals"></div></section>
-<section><h2 id="detail-heading">Track performance</h2><div id="details">Awaiting catalog</div></section>
-<section id="insights-link"><a href="https://soundcloud.com/you/insights">Official SoundCloud Insights ↗</a><p>SoundCloud Insights has private audience analytics and official totals.</p></section>
+<section><h2 id="detail-heading">Manual entry history</h2><div id="details">No manual entries yet.</div></section>
+<section id="insights-link"><a href="https://soundcloud.com/you/insights/overview">Official SoundCloud Insights ↗</a><p>SoundCloud Insights has private audience analytics and official totals.</p></section>
 </main></body>
 </html>

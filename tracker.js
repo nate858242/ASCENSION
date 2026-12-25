@@ -26,8 +26,8 @@
   }
 
   function readMode() {
-    try { return localStorage.getItem(MODE_KEY) === "manual" ? "manual" : "live"; }
-    catch { return "live"; }
+    try { return localStorage.getItem(MODE_KEY) === "live" ? "live" : "manual"; }
+    catch { return "manual"; }
   }
 
   let history = readHistory();
@@ -73,7 +73,7 @@
         $("metrics").append(box);
       }
     }
-    $("growth").textContent = [1, 7, 30].map(days => {
+    const growth = [1, 7, 30].map(days => {
       const cutoff = latest?.t - days * DAY;
       let baseline;
       for (let i = entries.length - 1; i >= 0; i--) {
@@ -81,6 +81,13 @@
       }
       return days + "d: " + (baseline && isCount(plays) ? fmt(plays - baseline.plays) : "awaiting history");
     }).join(" | ");
+    if (!manual) $("growth").textContent = growth;
+    else if (entries.length === 0) $("growth").textContent = "Save a play total to start your history.";
+    else if (entries.length === 1) $("growth").textContent = "First total saved as your starting point. Save another reading to compare.";
+    else {
+      const change = plays - entries.at(-2).plays;
+      $("growth").textContent = "Since previous entry: " + (change > 0 ? "+" : "") + fmt(change) + " plays. " + growth;
+    }
     $("goals").replaceChildren();
     if (!isCount(plays)) {
       $("goals").textContent = "Awaiting a play total.";
@@ -169,10 +176,10 @@
     event.preventDefault();
     if (mode !== "manual") return;
     const input = $("play-total");
-    const value = input.value.trim();
-    const plays = Number(value.replaceAll(",", ""));
+    const value = input.value.normalize("NFKC").trim().replace(/\s+plays$/i, "");
+    const plays = Number(value.replace(/[ ,]/g, ""));
     const note = $("save-status");
-    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value) || !isCount(plays)) {
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)$/.test(value) || !isCount(plays)) {
       note.textContent = "Enter a whole play count, such as 100,100.";
       return;
     }

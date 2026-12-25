@@ -37,16 +37,20 @@ function openApp(storage = new Map(), fetchResponse = {ok:false}, broken = false
   };
 }
 
-test("404 offers manual entry and preserves private totals across reload and mode changes", async () => {
+test("fresh browsers offer manual entry and 404 remains recoverable with no fake data", async () => {
   const storage = new Map();
   const app = openApp(storage);
+  assert.equal(app.network(), 0);
+  assert.match(app.ui.growth.textContent, /start your history/);
+  app.press("live-mode");
   await tick();
   assert.equal(app.network(), 1);
   assert.equal(app.ui["manual-tip"].hidden, false);
   app.press("use-manual");
   assert.match(app.ui.status.textContent, /No manual totals/);
-  app.save("100,100");
+  app.save("100\u202f100 plays");
   assert.match(app.ui["save-status"].textContent, /Saved/);
+  assert.match(app.ui.growth.textContent, /starting point/);
   assert.equal(JSON.parse(storage.get(key))[0].plays, 100100);
   assert.equal(app.ui.metrics.hidden, true);
   assert.equal(app.ui.goals.children.length, 6);
@@ -62,13 +66,14 @@ test("404 offers manual entry and preserves private totals across reload and mod
 });
 
 test("separates real catalog stats from local history and calculates manual growth", async () => {
-  const storage = new Map([[key, JSON.stringify([{t:now-86400000,plays:100000}])]]);
+  const storage = new Map([[key, JSON.stringify([{t:now-86400000,plays:100000}])], [key+".mode", "live"]]);
   const app = openApp(storage, {ok:true,json:async()=>({t:now,plays:42,followers:7,tracks:[{title:"Test",plays:42}]})});
   await tick();
   assert.equal(app.ui.plays.textContent, "42");
   assert.equal(app.ui.metrics.children.length, 4);
   app.press("manual-mode");
   app.save("100100");
+  assert.match(app.ui.growth.textContent, /Since previous entry: \+100 plays/);
   assert.match(app.ui.growth.textContent, /1d: 100/);
   assert.equal(app.ui.details.children.length, 2);
   assert.equal(app.network(), 1);
