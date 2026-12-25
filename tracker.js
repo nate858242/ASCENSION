@@ -2,7 +2,11 @@
   "use strict";
   const KEY = "ascension.artist-tracker.manual.v1";
   const MODE_KEY = KEY + ".mode";
+  const RANGE_KEY = KEY + ".range";
   const LIVE_URL = "https://raw.githubusercontent.com/nate858242/ASCENSION/main/stats.json";
+  const ROLLING = "30d";
+  const LIFETIME = "lifetime";
+  const rangeLabel = range => range === LIFETIME ? "Lifetime" : range === ROLLING ? "Past 30 days" : "Range unknown";
   const DAY = 86400000;
   const MAX_HISTORY = 2000;
   const $ = id => document.getElementById(id);
@@ -30,6 +34,9 @@
     catch { return "manual"; }
   }
 
+  const rangeInput = $("play-range");
+  try { if (localStorage.getItem(RANGE_KEY) === LIFETIME) rangeInput.value = LIFETIME; }
+  catch { /* optional preference */ }
   let history = readHistory();
   let mode = readMode();
   let live = null;
@@ -52,15 +59,19 @@
     $("manual-entry").hidden = !manual;
     $("manual-tip").hidden = manual || !!live || liveState === "loading";
     $("metrics").hidden = manual || !live;
-    $("source-heading").textContent = manual ? "Manually logged Insights plays" : "Public catalog plays";
+    const range = rangeInput.value === LIFETIME ? LIFETIME : ROLLING;
+    $("source-heading").textContent = manual ? rangeLabel(range) + " · manually logged plays" : "Public catalog plays";
+    $("range-note").textContent = range === LIFETIME
+      ? "Only confirmed lifetime entries are used for growth and milestones."
+      : "Rolling totals are stored as readings, not counted as growth or lifetime milestones.";
     $("detail-heading").textContent = manual ? "Manual entry history" : "Track performance";
-    const entries = manual ? history.entries : (live?.history || []);
+    const entries = manual ? history.entries.filter(item => item.range === range) : (live?.history || []);
     const latest = manual ? entries.at(-1) : live;
     const plays = latest?.plays;
     $("plays").textContent = fmt(plays);
     $("status").textContent = manual
       ? history.error ? "Saved entries could not be read in this browser."
-        : latest ? "Manual entry • " + fmtTime(latest.t) : "No manual totals recorded yet."
+        : latest ? "Manual entry • " + fmtTime(latest.t) : "No manual totals for this range yet."
       : !live ? liveState === "loading" ? "Loading the latest SoundCloud snapshot…"
         : "No successful SoundCloud catalog sync yet."
       : (liveState === "unavailable" ? "Source unavailable • last live snapshot " : "SoundCloud snapshot • ") + fmtTime(live.t);
@@ -73,15 +84,19 @@
         $("metrics").append(box);
       }
     }
-    const growth = [1, 7, 30].map(days => {
+    // Rolling totals include fewer old days each time; their difference isn't new plays.
+    const comparable = !manual || range === LIFETIME;
+    $("growth-panel").hidden = !comparable;
+    $("goals-panel").hidden = !comparable;
+    const growth = comparable ? [1, 7, 30].map(days => {
       const cutoff = latest?.t - days * DAY;
       let baseline;
       for (let i = entries.length - 1; i >= 0; i--) {
         if (entries[i].t <= cutoff && isCount(entries[i].plays)) { baseline = entries[i]; break; }
       }
       return days + "d: " + (baseline && isCount(plays) ? fmt(plays - baseline.plays) : "awaiting history");
-    }).join(" | ");
-    if (!manual) $("growth").textContent = growth;
+    }).join(" | ") : "";
+    if (!comparable || !manual) $("growth").textContent = growth;
     else if (entries.length === 0) $("growth").textContent = "Save a play total to start your history.";
     else if (entries.length === 1) $("growth").textContent = "First total saved as your starting point. Save another reading to compare.";
     else {
@@ -89,7 +104,8 @@
       $("growth").textContent = "Since previous entry: " + (change > 0 ? "+" : "") + fmt(change) + " plays. " + growth;
     }
     $("goals").replaceChildren();
-    if (!isCount(plays)) {
+    if (!comparable) { /* no lifetime milestones for a rolling total */ }
+    else if (!isCount(plays)) {
       $("goals").textContent = "Awaiting a play total.";
     } else {
       for (const goal of [250000, 500000, 1000000]) {
@@ -103,10 +119,10 @@
     }
     $("details").replaceChildren();
     if (manual) {
-      for (const item of entries.slice(-15).reverse()) {
-        $("details").append(el("article", fmt(item.plays) + " plays • " + fmtTime(item.t)));
+      for (const item of history.entries.slice(-15).reverse()) {
+        $("details").append(el("article", fmt(item.plays) + " plays • " + rangeLabel(item.range) + " • " + fmtTime(item.t)));
       }
-      if (!entries.length) $("details").textContent = "No manual entries yet.";
+      if (!history.entries.length) $("details").textContent = "No manual entries yet.";
     } else {
       for (const track of live?.tracks || []) {
         $("details").append(el("article", track.title + " • " + fmt(track.plays) + " plays · " + fmt(track.likes) + " likes"));
@@ -172,6 +188,12 @@
     $("play-total").focus();
   });
   $("refresh").addEventListener("click", refreshLive);
+  rangeInput.addEventListener("change", () => {
+    try { localStorage.setItem(RANGE_KEY, rangeInput.value === LIFETIME ? LIFETIME : ROLLING); }
+    catch { /* optional preference */ }
+    $("save-status").textContent = "";
+    render();
+  });
   $("log-total").addEventListener("submit", event => {
     event.preventDefault();
     if (mode !== "manual") return;
@@ -189,7 +211,8 @@
       return;
     }
     const t = Date.now();
-    const entries = [...latest.entries.filter(item => item.t !== t), {t, plays}].sort(byTime).slice(-MAX_HISTORY);
+    const range = rangeInput.value === LIFETIME ? LIFETIME : ROLLING;
+    const entries = [...latest.entries, {t, plays, range}].sort(byTime).slice(-MAX_HISTORY);
     try {
       localStorage.setItem(KEY, JSON.stringify(entries));
     } catch {
@@ -198,7 +221,7 @@
     }
     history = {entries};
     input.value = "";
-    note.textContent = "Saved " + fmt(plays) + " plays on this browser.";
+    note.textContent = "Saved " + fmt(plays) + " plays (" + rangeLabel(range) + ") on this browser.";
     render();
   });
   window.addEventListener("storage", event => {

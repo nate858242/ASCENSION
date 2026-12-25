@@ -24,18 +24,19 @@ article:last-child{border-bottom:0}
 .grid section{margin:0}
 b{font-size:1.4rem;font-variant-numeric:tabular-nums}
 nav{display:flex;gap:8px;margin-top:15px}
-button,input{font:inherit;min-height:44px;border-radius:10px}
+button,input,select{font:inherit;min-height:44px;border-radius:10px}
 button{padding:8px 12px;color:#fff;background:#33222e;border:1px solid #80536a;cursor:pointer}
 nav button{flex:1}
 button[aria-pressed=true],button[type=submit]{background:#8d294d;border-color:#ff8ba4}
 :focus-visible{outline:3px solid #ff9db3;outline-offset:3px}
 form label{display:block;margin:0 0 6px}
 .input-row{display:flex;gap:8px}
+select{max-width:100%;margin:0 0 12px;background:#160e15;color:#fff;border:1px solid #80536a;padding:8px 12px}
 input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;padding:8px 12px}
 .banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .status{min-height:1.4em;margin:8px 0;color:#ffbdcd}
 </style>
-<script src="./tracker.js?v=2" defer></script>
+<script src="./tracker.js?v=3" defer></script>
 </head>
 <body><main>
 <header><h1>ASCENSION</h1><small>THEYFWNATE / ARTIST TRACKER</small></header>
@@ -44,24 +45,27 @@ input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;
   <button type="button" id="manual-mode" aria-pressed="true">Manual Insights</button>
 </nav>
 <section aria-labelledby="source-heading">
-  <div class="banner"><h2 id="source-heading">Manually logged Insights plays</h2><button id="refresh" type="button" hidden>Refresh</button></div>
+  <div class="banner"><h2 id="source-heading">Past 30 days · manually logged plays</h2><button id="refresh" type="button" hidden>Refresh</button></div>
   <strong id="plays">—</strong>
   <p id="status" aria-live="polite">No manual totals recorded yet.</p>
   <p id="manual-tip" hidden>Use <button id="use-manual" type="button">Manual Insights</button> to record your play count without API keys.</p>
 </section>
 <section id="manual-entry" aria-labelledby="manual-heading">
   <h2 id="manual-heading">Log your play total</h2>
-  <p>Open <a href="https://soundcloud.com/you/insights/overview">SoundCloud Insights</a>, then enter the play total you see there. Keep the same date range each time so the numbers are comparable. Manual mode does not pull the number automatically.</p>
+  <p>Open <a href="https://soundcloud.com/you/insights/overview">SoundCloud Insights</a> and match the range you see there (usually past 30 days). Choose Lifetime only if your number covers all time. Manual mode doesn’t retrieve plays automatically.</p>
   <form id="log-total">
-    <label for="play-total">Total plays</label>
+    <label for="play-range">Date range of the number you’re entering</label>
+    <select id="play-range" name="range"><option value="30d">Past 30 days</option><option value="lifetime">Lifetime (all time)</option></select>
+    <p id="range-note" class="muted">Rolling totals are stored as readings, not counted as growth or lifetime milestones.</p>
+    <label for="play-total">Plays</label>
     <div class="input-row"><input id="play-total" name="plays" inputmode="numeric" type="text" maxlength="24" required autocomplete="off" placeholder="e.g. 100,100" aria-describedby="privacy"><button type="submit">Save</button></div>
   </form>
   <p class="status" id="save-status" role="status"></p>
   <small id="privacy">Manual totals stay in this browser. They aren’t sent to GitHub or SoundCloud, and clearing site data removes them.</small>
 </section>
 <div class="grid" id="metrics" aria-label="Public catalog metrics" hidden></div>
-<section><h2>Growth</h2><div id="growth">Save a play total to start your history.</div></section>
-<section><h2>Milestones</h2><div id="goals"></div></section>
+<section id="growth-panel" hidden><h2>Growth</h2><div id="growth"></div></section>
+<section id="goals-panel" hidden><h2>Milestones</h2><div id="goals"></div></section>
 <section><h2 id="detail-heading">Manual entry history</h2><div id="details">No manual entries yet.</div></section>
 <section id="insights-link"><a href="https://soundcloud.com/you/insights/overview">Official SoundCloud Insights ↗</a><p>SoundCloud Insights has private audience analytics and official totals.</p></section>
 </main></body>

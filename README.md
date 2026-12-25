@@ -4,7 +4,7 @@ Public SoundCloud catalog tracker for theyfwnate. It shows only metrics returned
 
 ## No-key manual tracking
 
-ASCENSION opens in **Manual Insights** by default. Open SoundCloud Insights separately, enter the displayed play total, and tap **Save**. Use the same Insights date range each time; this mode does not retrieve that total automatically. The browser stores your private manual totals and history locally and calculates growth against earlier entries. Manual totals never populate the public catalog or get uploaded. Different devices or browsers have separate histories; clearing site data removes this history.
+ASCENSION opens in **Manual Insights** by default. Open SoundCloud Insights separately, enter the displayed play total, and tap **Save**. Choose the date range shown with the total in Insights (usually **Past 30 days**). Choose **Lifetime** only for a confirmed all-time total. Rolling 30-day totals don't show growth or lifetime milestones. Lifetime entries compare only with other lifetime entries. Existing entries without a range remain in history as **Range unknown** and aren't used for calculations. Manual mode does not retrieve totals automatically. The browser saves your private history locally. Manual totals never populate the public catalog or get uploaded. Different devices or browsers have separate histories; clearing site data removes this history.
 
 ## Restore the optional live sync
 

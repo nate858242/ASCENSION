@@ -16,19 +16,40 @@ const fixture = '<meta charset=utf-8><iframe title="Mobile dashboard" width="390
       verify(d.documentElement.scrollWidth <= 390, "390px viewport overflows");
       const input = get("play-total");
       const manual = get("manual-entry");
+      const changeRange = value => {
+        get("play-range").value = value;
+        get("play-range").dispatchEvent(new frame.contentWindow.Event("change"));
+      };
       if (phase === 0) {
         verify(!manual.hidden && !input.disabled, "Fresh view should show manual input");
         verify(input.inputMode === "numeric", "Mobile numeric keyboard hint absent");
-        input.value = "100\u202f100 plays";
+        verify(get("play-range").value === "30d", "Fresh form must default to past 30 days");
+        verify(get("growth-panel").hidden && get("goals-panel").hidden, "Rolling metrics incorrectly shown");
+        // Stand-in for an older installed copy's unlabelled manual entry.
+        frame.contentWindow.localStorage.setItem("ascension.artist-tracker.manual.v1",
+          JSON.stringify([{t:Date.now()-1000,plays:100100}]));
+        input.value = "710 plays";
         get("log-total").requestSubmit();
-        verify(get("plays").textContent === (100100).toLocaleString(), "First play total not saved");
+        verify(get("plays").textContent === (710).toLocaleString(), "Rolling play total not saved");
         verify(get("save-status").textContent.startsWith("Saved"), "No save receipt");
-        verify(get("growth").textContent.includes("starting point"), "Missing first entry baseline");
+        verify(get("details").textContent.includes("Range unknown"), "Missing legacy entry");
+        verify(!get("growth").textContent.includes("99,390"), "Mixed range subtraction");
+        verify(get("goals").querySelectorAll("progress").length === 0, "Rolling count used for milestone");
         phase++;
         setTimeout(() => { frame.src = "/index.html?reload=1"; }, 25);
       } else if (phase === 1) {
-        verify(!manual.hidden && get("plays").textContent === (100100).toLocaleString(), "Total not restored after navigation");
-        verify(get("details").children.length === 1, "Missing recorded history");
+        verify(!manual.hidden && get("plays").textContent === (710).toLocaleString(), "Total not restored after navigation");
+        verify(get("details").children.length === 2, "Missing recorded history");
+        changeRange("lifetime");
+        verify(get("plays").textContent === "—", "Legacy or rolling total leaked into lifetime");
+        input.value = "100\u202f100 plays";
+        get("log-total").requestSubmit();
+        verify(get("growth").textContent.includes("starting point"), "First lifetime entry did not set baseline");
+        changeRange("30d");
+        input.value = "715";
+        get("log-total").requestSubmit();
+        verify(get("growth-panel").hidden && get("goals-panel").hidden, "Rolling metrics shown after save");
+        changeRange("lifetime");
         input.value = "100,103";
         get("log-total").requestSubmit();
         verify(get("plays").textContent === (100103).toLocaleString(), "Second play total not saved");
@@ -96,7 +117,7 @@ const fixture = '<meta charset=utf-8><iframe title="Mobile dashboard" width="390
     if (code !== 0 || !out.includes('<output id="result">BROWSER_SMOKE_PASS</output>')) {
       throw Error("Browser smoke test failed: " + (out.match(/<output id="result">[^<]*/)?.[0] || err.slice(-800)));
     }
-    console.log("Mobile-width browser: manual save, reopen, growth, and mode isolation passed.");
+    console.log("Mobile-width browser: rolling and lifetime isolation, legacy history, save, reopen, growth, and live isolation passed.");
   } finally {
     server.close();
     await rm(profile, {force:true,recursive:true});
