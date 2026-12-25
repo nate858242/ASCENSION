@@ -2,7 +2,11 @@
 
 Public SoundCloud catalog tracker for theyfwnate. It shows only metrics returned by the official API. Private insights and lifetime account totals remain in [SoundCloud Insights](https://soundcloud.com/you/insights).
 
-## Restore the live sync
+## No-key manual tracking
+
+Open **Manual Insights**, enter the total shown in SoundCloud Insights, and tap **Save**. Use a consistent Insights date range. The browser stores your private manual totals and history locally and calculates growth against earlier entries. Manual totals never populate the public catalog or get uploaded. Different devices or browsers have separate histories; clearing site data removes this history.
+
+## Restore the optional live sync
 
 The current app credentials were rejected by SoundCloud. To restore the sync:
 

@@ -1,1 +1,68 @@
-<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>ASCENSION</title><style>*{box-sizing:border-box}body{background:#100b10;color:#fff;font:16px system-ui;margin:0;padding:24px}main{max-width:650px;margin:auto}h1{letter-spacing:.2em}small,p{color:#bca8b0}section{background:#1c141b;border:1px solid #40232e;padding:18px;border-radius:18px;margin:14px 0}strong{font-size:40px}a{color:#ff597b}progress{width:100%;accent-color:#ff3955}article{padding:12px 0;border-bottom:1px solid #40232e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid section{margin:0}b{font-size:24px}</style><main><h1>ASCENSION</h1><small>THEYFWNATE / ARTIST TRACKER</small><section><small id="status">Waiting for first SoundCloud sync</small><p>Public catalog plays</p><strong id="plays">—</strong><p id="age"></p></section><div class="grid" id="metrics"></div><section><h2>Growth</h2><div id="growth">Awaiting history</div></section><section><h2>Milestones</h2><div id="goals"></div></section><section><h2>Track performance</h2><div id="tracks">Awaiting catalog</div></section><section><a href="https://soundcloud.com/you/insights">Official SoundCloud Insights ↗</a><p>Private audience analytics and official lifetime totals are available there.</p></section></main><script>let d=null,busy=false,last=0;const $=x=>document.getElementById(x),fmt=x=>Number.isFinite(x)?x.toLocaleString():'—';function render(){if(!d)return;$('plays').textContent=fmt(d.plays);$('metrics').replaceChildren();for(const k of ['followers','likes','comments','reposts']){let s=document.createElement('section'),p=document.createElement('small'),b=document.createElement('b');p.textContent=k;b.textContent=fmt(d[k]);s.append(p,document.createElement('br'),b);$('metrics').append(s)}$('goals').replaceChildren();for(const g of [250000,500000,1000000]){let p=document.createElement('p'),b=document.createElement('progress');p.textContent=fmt(g)+' plays';b.max=g;b.value=d.plays||0;$('goals').append(p,b)}$('tracks').replaceChildren();for(const t of d.tracks||[]){let a=document.createElement('article');a.textContent=t.title+' • '+fmt(t.plays)+' plays · '+fmt(t.likes)+' likes';$('tracks').append(a)}$('growth').textContent=[1,7,30].map(n=>{let h=(d.history||[]).filter(x=>x.t<=d.t-n*86400000).at(-1);return n+'d: '+(h&&Number.isFinite(d.plays)&&Number.isFinite(h.plays)?fmt(d.plays-h.plays):'awaiting history')}).join(' | ')}async function tick(){if(d)$('age').textContent='Last source sync '+Math.max(0,Math.floor((Date.now()-d.t)/1000))+' seconds ago';if(busy||Date.now()-last<15000)return;busy=true;last=Date.now();try{let r=await fetch('https://raw.githubusercontent.com/nate858242/ASCENSION/main/stats.json?ts='+last,{cache:'no-store'});if(!r.ok)throw Error();d=await r.json();render();$('status').textContent='SoundCloud snapshot • '+new Date(d.t).toLocaleString()}catch{$('status').textContent=d?'Source unavailable • showing last snapshot':'Awaiting first successful SoundCloud sync'}finally{busy=false}}tick();setInterval(tick,1000)</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#100b10">
+<title>ASCENSION</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#100b10;color:#fff;font:16px system-ui;margin:0;padding:24px 16px;color-scheme:dark}
+main{max-width:650px;margin:auto}
+h1{letter-spacing:.16em;margin:.45em 0 .2em}
+h2{font-size:1.2rem;margin:0 0 .65rem}
+small,p,.muted{color:#c9b6be}
+section{background:#1c141b;border:1px solid #573444;padding:16px;border-radius:16px;margin:14px 0}
+strong{display:block;font-size:clamp(2rem,8vw,2.75rem);font-variant-numeric:tabular-nums}
+a{color:#ff8ba4}
+progress{width:100%;accent-color:#ff597b}
+article{padding:12px 0;border-bottom:1px solid #573444;overflow-wrap:anywhere}
+article:last-child{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid section{margin:0}
+b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:8px;margin-top:15px}
+button,input{font:inherit;min-height:44px;border-radius:10px}
+button{padding:8px 12px;color:#fff;background:#33222e;border:1px solid #80536a;cursor:pointer}
+nav button{flex:1}
+button[aria-pressed=true],button[type=submit]{background:#8d294d;border-color:#ff8ba4}
+:focus-visible{outline:3px solid #ff9db3;outline-offset:3px}
+form label{display:block;margin:0 0 6px}
+.input-row{display:flex;gap:8px}
+input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;padding:8px 12px}
+.banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.status{min-height:1.4em;margin:8px 0;color:#ffbdcd}
+</style>
+<script src="./tracker.js" defer></script>
+</head>
+<body><main>
+<header><h1>ASCENSION</h1><small>THEYFWNATE / ARTIST TRACKER</small></header>
+<nav aria-label="Data source">
+  <button type="button" id="live-mode" aria-pressed="true">Live catalog</button>
+  <button type="button" id="manual-mode" aria-pressed="false">Manual Insights</button>
+</nav>
+<section aria-labelledby="source-heading">
+  <div class="banner"><h2 id="source-heading">Public catalog plays</h2><button id="refresh" type="button">Refresh</button></div>
+  <strong id="plays">—</strong>
+  <p id="status" aria-live="polite">Loading the latest SoundCloud snapshot…</p>
+  <p id="manual-tip" hidden>Use <button id="use-manual" type="button">Manual Insights</button> to record your play count without API keys.</p>
+</section>
+<section id="manual-entry" aria-labelledby="manual-heading" hidden>
+  <h2 id="manual-heading">Log your play total</h2>
+  <p>Copy the total from <a href="https://soundcloud.com/you/insights">SoundCloud Insights</a>. Use the same date range each time so growth is comparable.</p>
+  <form id="log-total">
+    <label for="play-total">Total plays</label>
+    <div class="input-row"><input id="play-total" name="plays" inputmode="numeric" type="text" maxlength="24" required autocomplete="off" placeholder="e.g. 100,100" aria-describedby="privacy"><button type="submit">Save</button></div>
+  </form>
+  <p class="status" id="save-status" role="status"></p>
+  <small id="privacy">Manual totals stay in this browser. They aren’t sent to GitHub or SoundCloud, and clearing site data removes them.</small>
+</section>
+<div class="grid" id="metrics" aria-label="Public catalog metrics"></div>
+<section><h2>Growth</h2><div id="growth">Awaiting history</div></section>
+<section><h2>Milestones</h2><div id="goals"></div></section>
+<section><h2 id="detail-heading">Track performance</h2><div id="details">Awaiting catalog</div></section>
+<section id="insights-link"><a href="https://soundcloud.com/you/insights">Official SoundCloud Insights ↗</a><p>SoundCloud Insights has private audience analytics and official totals.</p></section>
+</main></body>
+</html>
