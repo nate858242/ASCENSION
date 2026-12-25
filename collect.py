@@ -1,10 +1,10 @@
 import os,json,time,base64,urllib.request,urllib.parse,pathlib
 def get(url,headers={},data=None):
     with urllib.request.urlopen(urllib.request.Request(url,headers=headers,data=data),timeout=30) as r: return json.load(r)
-id=os.environ['SOUNDCLOUD_CLIENT_ID']; secret=os.environ['SOUNDCLOUD_CLIENT_SECRET']
+id=os.environ['SOUNDCLOUD_CLIENT_ID'].strip(); secret=os.environ['SOUNDCLOUD_CLIENT_SECRET'].strip()
 if not id or not secret: raise SystemExit('Repository secrets missing')
 auth=base64.b64encode((id+':'+secret).encode()).decode()
-token=get('https://secure.soundcloud.com/oauth/token',{'Authorization':'Basic '+auth,'Content-Type':'application/x-www-form-urlencoded'},b'grant_type=client_credentials')['access_token']
+token=get('https://secure.soundcloud.com/oauth/token',{'Authorization':'Basic '+auth,'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json; charset=utf-8'},b'grant_type=client_credentials')['access_token']
 def api(url):
     if urllib.parse.urlparse(url).netloc!='api.soundcloud.com': raise ValueError('Unexpected API host')
     return get(url,{'Authorization':'OAuth '+token,'Accept':'application/json'})
