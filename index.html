@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#100b10">
+<meta name="theme-color" content="#090b10">
 <title>ASCENSION</title>
 <style>
 *{box-sizing:border-box}
@@ -35,6 +35,28 @@ select{max-width:100%;margin:0 0 12px;background:#160e15;color:#fff;border:1px s
 input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;padding:8px 12px}
 .banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .status{min-height:1.4em;margin:8px 0;color:#ffbdcd}
+
+:root{--bg:#090b10;--panel:#11151e;--line:#252c39;--muted:#a0aabb;--accent:#ff8655}
+body{background:radial-gradient(ellipse at 75% 0%,#252033 0%,transparent 42%),var(--bg);padding:32px 24px;color:#f5f7fb;font-family:Inter,system-ui,sans-serif}
+main{max-width:1180px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px 28px;align-items:start}
+header{grid-column:1/-1;display:flex;align-items:center;gap:15px;padding:8px 0 24px;border-bottom:1px solid var(--line)}
+header:before{content:"A";display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ffab69,#f35b42);color:#101018;font-size:27px;font-weight:900}
+h1{font-size:clamp(1.2rem,3vw,1.8rem);letter-spacing:.13em;margin:0}header small{margin-left:auto;letter-spacing:.12em;font-size:.68rem}
+nav{grid-column:1;grid-row:2/span 8;position:sticky;top:24px;display:flex;flex-direction:column;margin:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+nav:before{content:"WORKSPACE";font-size:10px;letter-spacing:.18em;color:var(--muted);padding:8px 10px 12px}
+nav button{text-align:left;flex:auto}
+main>section,main>.grid{grid-column:2;margin:0}
+section{background:linear-gradient(145deg,#171c27,#11151e);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 30px #0002}
+main>section:first-of-type{background:radial-gradient(ellipse at 100% 0%,#543124 0%,transparent 65%),#151923;min-height:180px}
+h2{font-size:1rem;font-weight:650;letter-spacing:.015em}small,p,.muted{color:var(--muted)}p{line-height:1.6}strong{font-size:clamp(2.6rem,7vw,4.5rem);letter-spacing:-.055em;margin-top:12px}
+a{color:#ffad85}button,input,select{border:1px solid #353e4d;background:#191f2b;color:#f5f7fb}button:hover{border-color:var(--accent)}button[aria-pressed=true],button[type=submit]{background:#ff8655;color:#151017;border-color:#ff8655;font-weight:700}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid section{padding:18px}.grid small{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem}.grid b{font-size:1.8rem;letter-spacing:-.04em}
+article{border-color:var(--line);padding:15px 8px;font-size:.92rem;line-height:1.6}article:nth-child(odd){background:#ffffff03}article:hover{background:#ffffff08}#details{max-height:600px;overflow:auto;scrollbar-color:#424b5a transparent}
+progress{height:9px;appearance:none;accent-color:var(--accent);border:0;border-radius:9px;overflow:hidden}progress::-webkit-progress-bar{background:#292f3b}progress::-webkit-progress-value{background:linear-gradient(90deg,#f35b42,#ffb66e);border-radius:9px}
+#goals p{margin-bottom:6px}#growth{line-height:1.8;color:#d7dce7}#status{font-size:.8rem;margin-bottom:0}#insights-link{box-shadow:none}#insights-link p{font-size:.85rem;margin-bottom:0}
+:focus-visible{outline-color:#ffad85}
+@media(max-width:760px){body{padding:16px 12px}main{display:flex;flex-direction:column;gap:12px}main>*{width:100%}header{padding:8px 0 16px;gap:10px;flex-wrap:wrap}header small{margin-left:0;font-size:.6rem}nav{position:static;flex-direction:row;padding:6px;gap:6px}nav:before{display:none}nav button{flex:1;text-align:center;font-size:.85rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:17px}main>section:first-of-type{min-height:150px}#details{max-height:480px}}
+
 </style>
 <script src="./tracker.js?v=3" defer></script>
 </head>
