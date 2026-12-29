@@ -95,7 +95,7 @@ def public_url(value, kind):
         return None
     allowed = (url.netloc in {"soundcloud.com", "www.soundcloud.com"} if kind == "link"
                else re.fullmatch(r"[a-z0-9-]+\.sndcdn\.com", url.netloc))
-    if url.scheme != "https" or not allowed or "/s-" in url.path:
+    if url.scheme != "https" or not allowed or (kind == "link" and len(url.path.strip("/").split("/")) != 2):
         return None
     return f"https://{url.netloc}{url.path}"
 

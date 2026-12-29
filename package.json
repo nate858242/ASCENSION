@@ -1,0 +1,13 @@
+{
+  "name": "ascension-theyfwnate",
+  "version": "3.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "python -m unittest -v && node --test test_tracker.cjs && node test_browser.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.56.1"
+  }
+}

@@ -1,103 +1,94 @@
-
-const assert = require("node:assert/strict");
-const test = require("node:test");
-const vm = require("node:vm");
-const fs = require("node:fs");
-const path = require("node:path");
-const script = typeof source === "string" ? source : fs.readFileSync(path.join(__dirname, "tracker.js"), "utf8");
-const html = typeof markup === "string" ? markup : fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-const key = "ascension.artist-tracker.manual.v1";
-const now = 1700000000000;
-const tick = () => new Promise(resolve => setImmediate(resolve));
-
-function openApp(storage = new Map(), fetchResponse = {ok:false}, broken = false) {
-  function element() {
-    return {textContent:"",value:"",attrs:{},children:[],listeners:{},
-      setAttribute(k, v) {this.attrs[k] = v;}, addEventListener(k, v) {this.listeners[k] = v;},
-      append(...n) {this.children.push(...n);}, replaceChildren() {this.children = [];this.textContent = "";},
-      focus() {},
-    };
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const raw = require('./stats.json')
+let calc, store, ui, data
+test.before(async () => {
+  calc = await import('./tracker.js')
+  store = await import('./local.js')
+  ui = await import('./ui.js')
+  data = calc.snapshot(raw)
+})
+test('catalog agrees with public track totals, distribution and graph', () => {
+  for (const k of ['plays', 'likes', 'comments', 'reposts']) {
+    if (raw[k] != null)
+      assert.equal(
+        raw.tracks.reduce((n, t) => n + t[k], 0),
+        data[k],
+      )
   }
-  const ui = Object.fromEntries(Array.from(html.matchAll(/id="([^"]+)"/g), m => [m[1], element()]));
-  let fetches = 0;
-  function Clock(t) { return new Date(t); }
-  Clock.now = () => now;
-  const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => {
-    if (broken) throw Error("storage disabled");
-    storage.set(k,v);
-  }};
-  vm.runInNewContext(script, {Date:Clock, AbortController, localStorage,
-    document:{getElementById:k=>ui[k],createElement:element,addEventListener(){},hidden:false},
-    window:{addEventListener(){},clearTimeout(){},setTimeout(){return 1;}},
-    fetch:async()=>{fetches++; return fetchResponse;},
-  });
-  return {ui, network:()=>fetches,
-    press:id=>ui[id].listeners.click(),
-    range:value=>{ui["play-range"].value=value;ui["play-range"].listeners.change();},
-    save:value=>{ui["play-total"].value=value;ui["log-total"].listeners.submit({preventDefault(){}});},
-  };
-}
-
-test("fresh browsers offer manual entry and 404 remains recoverable with no fake data", async () => {
-  const storage = new Map();
-  const app = openApp(storage);
-  assert.equal(app.network(), 0);
-  assert.equal(app.ui["growth-panel"].hidden, true);
-  app.press("live-mode");
-  await tick();
-  assert.equal(app.network(), 1);
-  assert.equal(app.ui["manual-tip"].hidden, false);
-  app.press("use-manual");
-  assert.match(app.ui.status.textContent, /No manual totals/);
-  app.save("100\u202f100 plays");
-  assert.match(app.ui["save-status"].textContent, /Saved/);
-  assert.equal(app.ui["growth-panel"].hidden, true);
-  assert.equal(JSON.parse(storage.get(key))[0].plays, 100100);
-  assert.equal(app.ui.metrics.hidden, true);
-  assert.equal(app.ui.goals.children.length, 0);
-  assert.equal(app.ui["goals-panel"].hidden, true);
-  const reload = openApp(storage);
-  assert.equal(reload.network(), 0);
-  assert.match(reload.ui["source-heading"].textContent, /manually logged/);
-  assert.equal(reload.ui.details.children.length, 1);
-  reload.press("live-mode");
-  await tick();
-  assert.equal(reload.ui.plays.textContent, "—");
-  assert.equal(reload.network(), 1);
-  assert.equal(JSON.parse(storage.get(key)).length, 1);
-});
-
-test("separates real catalog stats from local history and compares only lifetime readings", async () => {
-  const storage = new Map([[key, JSON.stringify([{t:now-86400000,plays:100000,range:"lifetime"},{t:now-3,plays:100100},{t:now-2,plays:710,range:"30d"}])], [key+".mode", "live"]]);
-  const app = openApp(storage, {ok:true,json:async()=>({t:now,plays:42,followers:7,tracks:[{title:"Test",plays:42}]})});
-  await tick();
-  assert.equal(app.ui.plays.textContent, "42");
-  assert.equal(app.ui.metrics.children.length, 4);
-  app.press("manual-mode");
-  assert.equal(app.ui.plays.textContent, "710");
-  assert.equal(app.ui["growth-panel"].hidden, true);
-  assert.equal(app.ui.goals.children.length, 0);
-  app.range("lifetime");
-  assert.equal(app.ui.plays.textContent, "100,000");
-  app.save("100100");
-  assert.match(app.ui.growth.textContent, /Since previous entry: \+100 plays/);
-  assert.match(app.ui.growth.textContent, /1d: 100/);
-  assert.equal(app.ui.details.children.length, 4);
-  assert.match(app.ui.details.children[2].textContent, /Range unknown/);
-  assert.equal(JSON.parse(storage.get(key))[1].range, undefined);
-  assert.equal(openApp(storage).ui.plays.textContent, "100,100");
-  assert.equal(app.network(), 1);
-});
-
-test("rejects invalid totals, and never claims a save when storage is disabled", () => {
-  const storage = new Map([[key+".mode","manual"]]);
-  const app = openApp(storage, undefined, true);
-  app.save("-1");
-  assert.match(app.ui["save-status"].textContent, /whole play count/);
-  app.save("1,2");
-  assert.match(app.ui["save-status"].textContent, /whole play count/);
-  app.save("100");
-  assert.match(app.ui["save-status"].textContent, /not recorded/);
-  assert.equal(storage.get(key), undefined);
-  assert.equal(app.network(), 0);
-});
+  assert.equal(
+    calc.distribution(data.tracks).reduce((n, b) => n + b.count, 0),
+    raw.tracks.filter((t) => t.plays != null).length,
+  )
+  assert.equal(data.history.at(-1).plays, data.plays)
+  assert.equal(calc.engagement({ plays: 0, likes: 0, comments: 0, reposts: 0 }), null)
+  assert.equal(calc.engagement({ plays: 1, likes: 0, comments: null, reposts: 0 }), null)
+  assert.throws(() => calc.snapshot({ ...raw, plays: raw.plays + 1 }))
+})
+test('single samples, missing data and rolling ranges do not invent growth', () => {
+  const last = data.history.slice(-1)
+  assert.equal(calc.change(last), null)
+  assert.equal(calc.estimate(last, 'plays', 1000000), null)
+  assert.match(ui.graph(last, 'plays', 30, raw.t), /Collecting/)
+  assert.deepEqual(calc.period(last, 'plays', 1, raw.t + 2 * calc.DAY), [])
+  if (raw.history.length > 1) {
+    let points = calc.period(data.history, 'plays', 0)
+    assert.equal(calc.change(points), raw.plays - points[0].plays)
+    assert.match(ui.graph(points, 'plays', 0, raw.t), /role="slider"/)
+  }
+})
+test('search, ordering, filters, original URLs and escaping', () => {
+  const tracks = data.tracks
+  const query = tracks[0].title.toLowerCase()
+  assert.ok(calc.library(tracks, query, 'plays', 'all').includes(tracks[0]))
+  for (const key of ['likes', 'reposts', 'comments', 'plays', 'rate']) {
+    const ordered = calc.sorted(tracks, key)
+    assert.ok(ordered.every((t, i) => !i || (ordered[i - 1][key] ?? -1) >= (t[key] ?? -1)))
+  }
+  assert.ok(calc.library(tracks, '', 'plays', '1k').every((t) => t.plays >= 1000))
+  assert.equal(ui.safeURL('javascript:alert(1)'), '')
+  assert.equal(ui.safeURL('https://soundcloud.com.example.org/fake'), '')
+  assert.equal(ui.safeURL('https://soundcloud.com/theyfwnate/track?secret=private'), '')
+  assert.equal(ui.esc('<img>'), '&lt;img&gt;')
+  assert.ok(calc.csv([['=danger', '"']]).includes('"\'=danger"'))
+})
+test('parsing manual totals, including narrow spaces, rejects malformed and unsafe inputs', () => {
+  for (const v of ['100\u202f100 plays', '100,100', '100100']) assert.equal(calc.parsePlays(v), 100100)
+  for (const v of ['1,2', '-1', '2.1', '', '9007199254740993']) assert.equal(calc.parsePlays(v), null)
+})
+test('manual key, legacy range, backup merge and corrupt storage protection', () => {
+  assert.equal(store.MANUAL, 'ascension.artist-tracker.manual.v1')
+  const legacy = { t: 1, plays: 100100 },
+    rolling = { t: 2, range: '30d', plays: 710 },
+    lifetime = { t: 3, range: 'lifetime', plays: 100103 }
+  const backup = { format: 'ASCENSION/3', data: store.defaults, insights: [rolling, lifetime] }
+  const result = store.combine(store.defaults, [legacy, rolling], backup)
+  assert.deepEqual(result.entries, [legacy, rolling, lifetime])
+  assert.equal(result.entries[0].range, undefined)
+  assert.throws(() => store.combine(store.defaults, [], { ...backup, insights: [{ plays: -1 }] }))
+  global.localStorage = { getItem: () => '{invalid', setItem: () => assert.fail('bad history overwritten') }
+  assert.throws(() => store.restore(backup))
+  delete global.localStorage
+})
+test('backup restore rolls back when storage fills up', () => {
+  const saved = JSON.stringify(store.defaults)
+  let value = saved
+  global.localStorage = {
+    getItem: (k) => (k === store.LOCAL ? value : null),
+    setItem(k, v) {
+      if (k === store.MANUAL) throw Error('quota')
+      value = v
+    },
+  }
+  assert.throws(
+    () =>
+      store.restore({
+        format: 'ASCENSION/3',
+        data: { ...store.defaults, custom: [{ key: 'followers', target: 100 }] },
+        insights: [],
+      }),
+    /quota/,
+  )
+  assert.equal(value, saved)
+  delete global.localStorage
+})

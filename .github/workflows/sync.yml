@@ -9,6 +9,7 @@ on:
       - '*.js'
       - '*.css'
       - manifest.webmanifest
+      - 'package*.json'
       - assets/**
       - test_tracker.cjs
       - test_browser.cjs
@@ -21,6 +22,7 @@ on:
       - '*.js'
       - '*.css'
       - manifest.webmanifest
+      - 'package*.json'
       - assets/**
       - test_tracker.cjs
       - test_browser.cjs
@@ -40,7 +42,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest -v
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test test_tracker.cjs
+      - run: node --version
       - run: node test_browser.cjs
 
   sync:
