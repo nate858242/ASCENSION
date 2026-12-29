@@ -7,66 +7,17 @@
 <meta name="theme-color" content="#090b10">
 <title>ASCENSION</title>
 <style>
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{background:#100b10;color:#fff;font:16px system-ui;margin:0;padding:24px 16px;color-scheme:dark}
-main{max-width:650px;margin:auto}
-h1{letter-spacing:.16em;margin:.45em 0 .2em}
-h2{font-size:1.2rem;margin:0 0 .65rem}
-small,p,.muted{color:#c9b6be}
-section{background:#1c141b;border:1px solid #573444;padding:16px;border-radius:16px;margin:14px 0}
-strong{display:block;font-size:clamp(2rem,8vw,2.75rem);font-variant-numeric:tabular-nums}
-a{color:#ff8ba4}
-progress{width:100%;accent-color:#ff597b}
-article{padding:12px 0;border-bottom:1px solid #573444;overflow-wrap:anywhere}
-article:last-child{border-bottom:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid section{margin:0}
-b{font-size:1.4rem;font-variant-numeric:tabular-nums}
-nav{display:flex;gap:8px;margin-top:15px}
-button,input,select{font:inherit;min-height:44px;border-radius:10px}
-button{padding:8px 12px;color:#fff;background:#33222e;border:1px solid #80536a;cursor:pointer}
-nav button{flex:1}
-button[aria-pressed=true],button[type=submit]{background:#8d294d;border-color:#ff8ba4}
-:focus-visible{outline:3px solid #ff9db3;outline-offset:3px}
-form label{display:block;margin:0 0 6px}
-.input-row{display:flex;gap:8px}
-select{max-width:100%;margin:0 0 12px;background:#160e15;color:#fff;border:1px solid #80536a;padding:8px 12px}
-input{min-width:0;flex:1;background:#160e15;color:#fff;border:1px solid #80536a;padding:8px 12px}
-.banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.status{min-height:1.4em;margin:8px 0;color:#ffbdcd}
-
-:root{--bg:#090b10;--panel:#11151e;--line:#252c39;--muted:#a0aabb;--accent:#ff8655}
-body{background:radial-gradient(ellipse at 75% 0%,#252033 0%,transparent 42%),var(--bg);padding:32px 24px;color:#f5f7fb;font-family:Inter,system-ui,sans-serif}
-main{max-width:1180px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px 28px;align-items:start}
-header{grid-column:1/-1;display:flex;align-items:center;gap:15px;padding:8px 0 24px;border-bottom:1px solid var(--line)}
-header:before{content:"A";display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ffab69,#f35b42);color:#101018;font-size:27px;font-weight:900}
-h1{font-size:clamp(1.2rem,3vw,1.8rem);letter-spacing:.13em;margin:0}header small{margin-left:auto;letter-spacing:.12em;font-size:.68rem}
-nav{grid-column:1;grid-row:2/span 8;position:sticky;top:24px;display:flex;flex-direction:column;margin:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
-nav:before{content:"WORKSPACE";font-size:10px;letter-spacing:.18em;color:var(--muted);padding:8px 10px 12px}
-nav button{text-align:left;flex:auto}
-main>section,main>.grid{grid-column:2;margin:0}
-section{background:linear-gradient(145deg,#171c27,#11151e);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 30px #0002}
-main>section:first-of-type{background:radial-gradient(ellipse at 100% 0%,#543124 0%,transparent 65%),#151923;min-height:180px}
-h2{font-size:1rem;font-weight:650;letter-spacing:.015em}small,p,.muted{color:var(--muted)}p{line-height:1.6}strong{font-size:clamp(2.6rem,7vw,4.5rem);letter-spacing:-.055em;margin-top:12px}
-a{color:#ffad85}button,input,select{border:1px solid #353e4d;background:#191f2b;color:#f5f7fb}button:hover{border-color:var(--accent)}button[aria-pressed=true],button[type=submit]{background:#ff8655;color:#151017;border-color:#ff8655;font-weight:700}
-.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid section{padding:18px}.grid small{text-transform:uppercase;letter-spacing:.1em;font-size:.7rem}.grid b{font-size:1.8rem;letter-spacing:-.04em}
-article{border-color:var(--line);padding:15px 8px;font-size:.92rem;line-height:1.6}article:nth-child(odd){background:#ffffff03}article:hover{background:#ffffff08}#details{max-height:600px;overflow:auto;scrollbar-color:#424b5a transparent}
-progress{height:9px;appearance:none;accent-color:var(--accent);border:0;border-radius:9px;overflow:hidden}progress::-webkit-progress-bar{background:#292f3b}progress::-webkit-progress-value{background:linear-gradient(90deg,#f35b42,#ffb66e);border-radius:9px}
-#goals p{margin-bottom:6px}#growth{line-height:1.8;color:#d7dce7}#status{font-size:.8rem;margin-bottom:0}#insights-link{box-shadow:none}#insights-link p{font-size:.85rem;margin-bottom:0}
-:focus-visible{outline-color:#ffad85}
-@media(max-width:760px){body{padding:16px 12px}main{display:flex;flex-direction:column;gap:12px}main>*{width:100%}header{padding:8px 0 16px;gap:10px;flex-wrap:wrap}header small{margin-left:0;font-size:.6rem}nav{position:static;flex-direction:row;padding:6px;gap:6px}nav:before{display:none}nav button{flex:1;text-align:center;font-size:.85rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:17px}main>section:first-of-type{min-height:150px}#details{max-height:480px}}
-
+*{box-sizing:border-box}[hidden]{display:none!important}:root{color-scheme:dark;--bg:#08090d;--panel:#12151d;--line:#242936;--muted:#929bad;--accent:#ff7947}body{margin:0;background:var(--bg);color:#f4f5fa;font:15px system-ui,sans-serif}main{max-width:1600px;margin:auto;padding:32px 32px 40px 280px}header{margin-bottom:28px}h1{font-size:32px;letter-spacing:-1px;margin:0}h2{font-size:16px;margin:0 0 14px}small,p,.muted{color:var(--muted)}p{line-height:1.6}a{color:#ff9e78}nav{position:fixed;left:0;top:0;bottom:0;width:248px;background:#10121a;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:8px;z-index:5}.brand{font-size:20px;font-weight:900;letter-spacing:.12em;margin:0 0 32px}.brand span{color:var(--accent)}.navlabel{font-size:10px;letter-spacing:.16em;color:var(--muted);margin:16px 12px 4px}button,input,select{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#1b202c;color:inherit;padding:10px 14px}button{cursor:pointer}nav button{text-align:left;background:transparent;border-color:transparent}button:hover{border-color:var(--accent)}nav button[aria-pressed=true],nav button.active{background:#ff794719;color:#ff9e78;border-color:#ff794740}button[type=submit]{background:var(--accent);color:#151018;font-weight:700}section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin:16px 0}.hero{background:radial-gradient(ellipse at 100% 0%,#59301e,transparent 70%),#171b25;min-height:210px}.hero strong{display:block;font-size:clamp(44px,7vw,80px);letter-spacing:-.06em;line-height:1.1;margin:18px 0;font-variant-numeric:tabular-nums}.banner{display:flex;justify-content:space-between;align-items:center;gap:10px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.grid section{margin:0;padding:20px}.grid small{text-transform:uppercase;letter-spacing:.1em;font-size:10px}.grid b{font-size:30px;display:block;margin-top:8px}.split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.split section{margin:0}progress{width:100%;height:9px;accent-color:var(--accent)}article{padding:13px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}article:last-child{border:0}#details{max-height:650px;overflow:auto}.input-row{display:flex;gap:8px}input{min-width:0;flex:1}form label{display:block;margin:12px 0 6px}.status{color:#ffb797}.eyebrow{font-size:11px;color:var(--accent);letter-spacing:.15em;font-weight:700}.chartrow{display:grid;grid-template-columns:minmax(100px,1fr) 2fr 65px;gap:12px;align-items:center;margin:16px 0;font-size:12px}.bar{height:10px;background:#252a36;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f45b42,#ffb26b);border-radius:8px}.chartrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chartrow b{text-align:right}.navfoot{margin-top:auto;color:var(--muted);font-size:12px;padding:12px}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:850px){main{padding:20px 14px 100px}nav{top:auto;bottom:0;width:100%;height:auto;flex-direction:row;padding:8px;overflow:auto;border-top:1px solid var(--line);border-right:0}nav button{white-space:nowrap;font-size:12px;padding:10px}.brand,.navlabel,.navfoot{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}section{padding:17px}}
 </style>
 <script src="./tracker.js?v=3" defer></script>
 </head>
 <body><main>
-<header><h1>ASCENSION</h1><small>THEYFWNATE / ARTIST TRACKER</small></header>
-<nav aria-label="Data source">
+<header><div class="eyebrow">PERSONAL ARTIST COMMAND CENTER / 3.0</div><h1>Welcome back, theyfwnate.</h1><small>Your music. Your momentum.</small></header>
+<nav aria-label="Data source"><div class="brand"><span>▲</span> ASCENSION</div><div class="navlabel">WORKSPACE</div>
   <button type="button" id="live-mode" aria-pressed="false">Live catalog</button>
   <button type="button" id="manual-mode" aria-pressed="true">Manual Insights</button>
-</nav>
-<section aria-labelledby="source-heading">
+<div class="navlabel">ANALYTICS</div><button type="button" data-view="tracks">Track library</button><button type="button" data-view="growth">Growth &amp; goals</button><div class="navfoot">THEYFWNATE<br>Personal artist workspace</div></nav>
+<section class="hero" aria-labelledby="source-heading">
   <div class="banner"><h2 id="source-heading">Past 30 days · manually logged plays</h2><button id="refresh" type="button" hidden>Refresh</button></div>
   <strong id="plays">—</strong>
   <p id="status" aria-live="polite">No manual totals recorded yet.</p>
@@ -86,9 +37,9 @@ progress{height:9px;appearance:none;accent-color:var(--accent);border:0;border-r
   <small id="privacy">Manual totals stay in this browser. They aren’t sent to GitHub or SoundCloud, and clearing site data removes them.</small>
 </section>
 <div class="grid" id="metrics" aria-label="Public catalog metrics" hidden></div>
-<section id="growth-panel" hidden><h2>Growth</h2><div id="growth"></div></section>
+<section id="chart-panel" hidden><h2>Top tracks · plays</h2><div id="track-chart"></div></section><section id="growth-panel" hidden><h2>Growth</h2><div id="growth"></div></section>
 <section id="goals-panel" hidden><h2>Milestones</h2><div id="goals"></div></section>
-<section><h2 id="detail-heading">Manual entry history</h2><div id="details">No manual entries yet.</div></section>
+<section id="library-panel"><h2 id="detail-heading">Manual entry history</h2><div class="tools" id="library-tools" hidden><input id="track-search" placeholder="Search your tracks" aria-label="Search tracks"><select id="track-sort" aria-label="Sort tracks"><option value="plays">Most plays</option><option value="likes">Most likes</option><option value="title">Title A–Z</option></select></div><div id="details">No manual entries yet.</div></section>
 <section id="insights-link"><a href="https://soundcloud.com/you/insights/overview">Official SoundCloud Insights ↗</a><p>SoundCloud Insights has private audience analytics and official totals.</p></section>
-</main></body>
+</main><script src="./dashboard.js?v=1" defer></script></body>
 </html>
