@@ -92,3 +92,24 @@ test('backup restore rolls back when storage fills up', () => {
   assert.equal(value, saved)
   delete global.localStorage
 })
+
+test('growth attribution follows API IDs across every time window, including duplicate titles', () => {
+  for (const days of [1, 7, 30, 365, 0]) {
+    const cutoff = days ? raw.t - days * 86400000 : 0
+    const gains = new Map()
+    for (const track of raw.tracks) {
+      if (!track.id || track.plays == null) continue
+      const earlier = raw.series[track.id]?.find(([t]) => t >= cutoff && t < raw.t)
+      const expected = earlier ? track.plays - earlier[1] : null
+      const actual = data.tracks.find((row) => row.key === track.id)
+      assert.equal(calc.change(calc.period(actual.series, 'plays', days, raw.t)), expected)
+      if (expected > 0) gains.set(track.id, expected)
+    }
+    const { lead } = calc.reports(data, days)
+    if (!gains.size) assert.equal(lead, undefined)
+    else {
+      assert.equal(lead.delta, Math.max(...gains.values()))
+      assert.equal(lead.delta, gains.get(lead.key))
+    }
+  }
+})
