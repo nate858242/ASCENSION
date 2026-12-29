@@ -53,7 +53,8 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(snapshot["reposts"], 2)
         self.assertEqual(snapshot["followers"], 12)
         self.assertEqual([row["title"] for row in snapshot["tracks"]], ["Second", "First"])
-        self.assertEqual(snapshot["history"], [{"t": 5, "plays": 20}, {"t": 10000, "plays": 26}])
+        self.assertEqual(snapshot["history"], [{"t": 5, "plays": 20}, {"t": 10000, "plays": 26, "likes": 5,
+                           "comments": None, "reposts": 2, "followers": 12, "count": 2}])
         token_request, profile, tracks, page_two = [c.args[0] for c in opener.open.call_args_list]
         self.assertEqual(token_request.get_method(), "POST")
         self.assertEqual(token_request.full_url, collect.TOKEN_URL)
@@ -122,3 +123,53 @@ class CollectorTests(unittest.TestCase):
                 with self.assertRaises(collect.SyncError):
                     collect.snapshot(opener, "mock", {}, 10)
                 self.assertEqual(opener.open.call_count, 2)
+
+    def test_metadata_allowlist_and_history(self):
+        opener = Mock()
+        row = dict(urn="soundcloud:tracks:123", title="Same", playback_count=5,
+                   created_at="2026-01-10T12:01:00Z", artwork_url="https://i1.sndcdn.com/a.jpg?key=test",
+                   permalink_url="https://soundcloud.com/theyfwnate/a?test", description="unrelated")
+        opener.open.side_effect = [
+            response({"urn": "soundcloud:users:42", "followers_count": 3}),
+            response({"collection": [row, dict(row, urn="soundcloud:tracks:999"),
+                                      dict(row, sharing="private", title="private")]})]
+        old = dict(t=1, plays=2, followers=1, tracks=[{"title": "Same", "plays": 2}],
+                   history=[{"t": 1, "plays": 2}])
+        data = collect.snapshot(opener, "mock", old, 2)
+        self.assertEqual(data["history"][0]["followers"], 1)
+        self.assertEqual(data["plays"], 10)
+        self.assertEqual(data["series"], {"123": [[2, 5]], "999": [[2, 5]]})
+        self.assertEqual(data["tracks"][0]["created_at"], "2026-01-10")
+        self.assertEqual(data["tracks"][0]["art"], "https://i1.sndcdn.com/a.jpg")
+        self.assertNotIn("unrelated", json.dumps(data))
+        self.assertNotIn("private", json.dumps(data))
+        self.assertIsNone(collect.public_url("https://bad.invalid/a", "art"))
+
+    def test_block_repeated_scheduled_auth_and_rate_limit(self):
+        for code in (401, 429):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
+                path, status = Path(tmp, "stats.json"), Path(tmp, "sync-state.json")
+                path.write_text('{"history":[]}')
+                opener = Mock()
+                opener.open.side_effect = HTTPError(collect.TOKEN_URL, code, "mock", {}, io.BytesIO())
+                args = (path, status, {**ENV, "GITHUB_EVENT_NAME": "schedule"}, opener)
+                with self.assertRaises(collect.SyncError):
+                    collect.run_sync(*args, 500)
+                collect.run_sync(*args, 600)
+                opener.open.assert_called_once()
+                self.assertEqual(path.read_text(), '{"history":[]}')
+                self.assertNotIn("mock", status.read_text())
+
+    def test_empty_and_incomplete_catalog_do_not_replace_good_reading(self):
+        for rows in ([], [{"title": "A"}]):
+            opener = Mock()
+            opener.open.side_effect = [
+                response({"urn": "soundcloud:users:1"}), response({"collection": rows})]
+            with self.assertRaises(collect.SyncError):
+                collect.snapshot(opener, "mock", {"t": 1, "plays": 1, "tracks": [{"plays": 1}]}, 2)
+
+    def test_track_sampling_keeps_points_on_new_days(self):
+        series = {}
+        for t in (1, 2, 3, 86400001, 86400002, 86400003):
+            series = collect.track_series({"series": series}, [{"id": "1", "plays": 10}], t)
+        self.assertEqual([pt[0] for pt in series["1"]], [1, 3, 86400001, 86400003])
